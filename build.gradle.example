@@ -1,0 +1,53 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.0'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+group = 'com.example'
+version = '1.0.0'
+sourceCompatibility = '17'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Spring Boot Starter
+    implementation 'org.springframework.boot:spring-boot-starter'
+    
+    // Lombok - version automatically managed by Spring Boot BOM
+    // No version number needed!
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    
+    // Test dependencies
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Optional: Print Lombok version during build
+tasks.register('printLombokVersion') {
+    doLast {
+        def lombokDep = configurations.compileClasspath.resolvedConfiguration
+            .resolvedArtifacts
+            .find { it.moduleVersion.id.group == 'org.projectlombok' && 
+                    it.moduleVersion.id.name == 'lombok' }
+        
+        if (lombokDep) {
+            println "Lombok version managed by Spring Boot BOM: ${lombokDep.moduleVersion.id.version}"
+        } else {
+            println "Lombok not found in dependencies"
+        }
+    }
+}
+
+// How to check Lombok version:
+// 1. Run: ./gradlew dependencyInsight --dependency lombok
+// 2. Run: ./gradlew dependencies --configuration compileClasspath | grep lombok
+// 3. Run: ./gradlew printLombokVersion (custom task above)
